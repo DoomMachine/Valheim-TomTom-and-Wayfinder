@@ -67,10 +67,12 @@ build_partest() {
   "$CSC" "@$(cygpath -w "$RSP")"
 }
 
-# The Editor that matches the game's Unity version first; the first match wins.
+# The Editor that matches the game's Unity version first (6000.0.85f2 since Valheim 1.0.31; 6000.0.75f1 before it),
+# then any; the first match wins.
 MONO="${UNITY_MONO:-}"
 if [ -z "$MONO" ]; then
-  for m in "/c/Program Files/Unity/Hub/Editor/6000.0.75"*/Editor/Data/MonoBleedingEdge/bin/mono.exe \
+  for m in "/c/Program Files/Unity/Hub/Editor/6000.0.85"*/Editor/Data/MonoBleedingEdge/bin/mono.exe \
+           "/c/Program Files/Unity/Hub/Editor/6000.0.75"*/Editor/Data/MonoBleedingEdge/bin/mono.exe \
            "/c/Program Files/Unity/Hub/Editor/"*/Editor/Data/MonoBleedingEdge/bin/mono.exe \
            "/c/Program Files/Unity "*/Editor/Data/MonoBleedingEdge/bin/mono.exe; do
     if [ -f "$m" ]; then MONO="$m"; break; fi

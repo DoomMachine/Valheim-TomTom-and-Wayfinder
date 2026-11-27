@@ -5,17 +5,19 @@ worked out again. Keep it current: add an item when it comes up, and when one is
 version or commit that did it. How the plugins work, and why, is in the README's "Implementation notes"; what each
 release changed is in its "History".
 
-Last updated: 2026-11-03.
+Last updated: 2026-11-27.
 
 ## Not yet tried in play
 
-1.7.0 was played on Valheim 1.0.20 over four game starts between 2026-10-15 and 2026-10-28; the two whose logs were kept
-were single player and show no warning or error from the plugin: 57 Alt-clicks on the map (52 followed a pin, 2 stopped
-following one, 2 put a waypoint on the spot, 1 removed a marker's waypoint), 56 waypoints reached, and three Finds for
-axe heads that checked the places' chests. Screenshots show the arrow calling a waypoint without a name "Waypoint".
-Valheim 1.0.21, the version installed since, has not been played yet. 1.7.0 was played on Valheim 1.0.17 in single
-player, over two game starts between 2026-10-06 and 2026-10-10, with no warning or error from the plugin: 90 Alt-clicks
-on the map (72 followed a pin, 18 put a waypoint on the spot), 82 waypoints reached, 3 markers deleted from the map, and
+1.7.1 has been started once, on Valheim 1.0.21 on 2026-11-24, to the main menu only: it loaded, applied its 13 patches
+and logged no warning or error. Valheim 1.0.31, installed since 2026-11-26, has not been played yet. 1.7.0 was played
+on Valheim 1.0.20 over four game starts between 2026-10-15 and 2026-10-28; the two whose logs were kept were single
+player and show no warning or error from the plugin: 57 Alt-clicks on the map (52 followed a pin, 2 stopped following
+one, 2 put a waypoint on the spot, 1 removed a marker's waypoint), 56 waypoints reached, and three Finds for axe heads
+that checked the places' chests. Screenshots show the arrow calling a waypoint without a name "Waypoint". 1.7.0 was
+played on Valheim 1.0.17 in single player, over two game starts between 2026-10-06 and 2026-10-10, with no warning or
+error from the plugin: 90 Alt-clicks on the map (72 followed a pin, 18 put a waypoint on the spot), 82 waypoints
+reached, 3 markers deleted from the map, and
 a Mysterious Axe Head Find that checked the places' chests, one of whose places was reached later. What the arrow and
 the messages said is not in the logs (`VerboseLog` was off). 1.7.0 was played in single player on 2026-10-04, with no
 warning or error from the plugin: the saved route was read back when the world loaded, but none of 1.7.0's on-screen
@@ -31,8 +33,15 @@ changes are in 1.5.2. 1.5.0 was played on 2026-09-30 and 2026-10-01, in single p
 no Find run and no error from the plugin. 1.4.1 has not been played on its own; all its changes are in 1.5.0. 1.4.0 was
 used in four short sessions, 1.3.1 in at least two and 1.3.0 in at least two, all on Windows.
 
-- **1.7.1:** on Valheim 1.0.21, a Rock or a wild Bee Nest spawned with the console's `spawn` command (the game's
-  cheat-check bypass off) left out of Find, and one spawned that way under 1.0.16 or 1.0.17 listed.
+- **1.7.1:** on Valheim 1.0.21 or 1.0.31, a Rock or a wild Bee Nest spawned with the console's `spawn` command (the
+  game's cheat-check bypass off) left out of Find, and one spawned that way under 1.0.16 or 1.0.17 listed.
+- **Valheim 1.0.31** (Unity 6000.0.85f2): no game or server has run either plugin on it yet. The next game start's
+  `LogOutput.log` should show BepInEx running under Unity 6000.0.85 and the plugin's `Applied 13 of 13 patches.`
+- **The window with a gamepad as the only input, on Valheim 1.0.31:** while a gamepad is the only input in use, the
+  game now locks the cursor in every LateUpdate, also while this window is open, and the plugin unlocks it again in
+  every Update. The cursor stays hidden in that state, as before, and moving or clicking the mouse switches back to it
+  (unless the game's input mode is gamepad only - a mode in its code; whether a player on PC can choose it was not
+  checked). Worked out from the game's code, not seen.
 - **1.7.0:** an Alt-click on open ground saying just "Waypoint added" (its queued form, "Waypoint queued (2nd)", and
   the arrow calling such a waypoint "Waypoint", with `ShowCoordinates` off, were seen on 2026-10-15); the "Next
   waypoint" message naming one; the coordinates back with `ShowCoordinates` on, and turning it on and off in a game;
@@ -79,15 +88,16 @@ used in four short sessions, 1.3.1 in at least two and 1.3.0 in at least two, al
   1.7.0 release zips of TomTom and of Wayfinder (each stopped while the server was still generating its new world,
   before it opened to players), all on Valheim 1.0.16 or older, and on 2026-11-03 those zips again on Valheim 1.0.21,
   stopped the same way; no server has run either plugin on Valheim 1.0.17 (1.7.0's preflight passed against its server
-  assemblies). No rented server has been tried, and a load test with BepInEx's console window left on, as the pack ships
-  it, is still to do, as is following the package READMEs' server steps from a fresh download, with Valheim's own
-  `start_headless_server.bat` (which passes `-crossplay`). Not measured: how long a Find takes on a real server, what it
+  assemblies) or on Valheim 1.0.31 (1.7.1's preflight passed against its server assemblies). No rented server has been
+  tried, and a load test with BepInEx's console window left on, as the pack ships it, is still to do, as is following
+  the package READMEs' server steps from a fresh download, with Valheim's own `start_headless_server.bat` (which passes
+  `-crossplay`). Not measured: how long a Find takes on a real server, what it
   costs the server's frame rate, and whether a slow one can exceed the 120 seconds a player waits for its result.
 - **Linux and Steam Deck** players and Linux servers. The package holds no native code.
 - **BepInEx 5.4.23.5** (BepInExPack Valheim 5.4.2350 and later): the games and server tests so far ran BepInEx 5.4.23.3
   (pack 5.4.2333, the version both manifests name). The newer pack's changelog says its `Loading [...]` line now ends
-  with the plugin's GUID, so step 6's first line would read `Loading [TomTom 1.7.0] (DoomMachine.TomTom)` - read from
-  the changelog, not seen.
+  with the plugin's GUID, so step 6's first line would read `Loading [TomTom <version>] (DoomMachine.TomTom)` - read
+  from the changelog, not seen.
 - **Wayfinder** is built and checked with every release but has not been played; its 1.7.0 release zip has been
   loaded on a dedicated server (above).
 
@@ -114,8 +124,15 @@ used in four short sessions, 1.3.1 in at least two and 1.3.0 in at least two, al
   way BepInEx shares `LogOutput.log`); and two copies of the game started from one folder have not been tried with it
   (on Windows the second copy adds to `.log.1`; on Linux, where an open file can still be renamed, it would move the
   first copy's file aside to `-prev` - read from the code, not tried).
+- **Find's chest check and the items' start-up code:** reading a chest's saved items makes and destroys an object per
+  item; Valheim 1.0.31 changed the start-up code of a few components, and which item prefabs carry them has not been
+  read.
 
 ## Next release (small, planned)
+
+- **Two source comments still describe Valheim 1.0.21:** `WaypointWindow.UpdateCursorState`'s summary calls it only a
+  safety net, but on 1.0.31 it also unlocks, every frame, the cursor the game locks while a gamepad is the only input
+  in use; `SearchRules.GameCheatMark`'s summary names only 1.0.21 as writing the mark, which 1.0.31 writes too.
 
 - **Preflight:** in the map click's test of a hidden pin, which way it branches, another test joined to it, and which
   way the two helpers that read the map's icon filter and shared-pin fade test the map, and the type the fade helper
@@ -197,7 +214,8 @@ Wayfinder:
 ## Watching the game
 
 - **Find's lists** of places, chests and nests come from Valheim 1.0.16's data and were derived again, unchanged, from
-  1.0.17's (2026-10-10) and from 1.0.21's (2026-11-02); preflight prints a note on any game build other than 1.0.21.
+  1.0.17's (2026-10-10), from 1.0.21's (2026-11-02) and from 1.0.31's (2026-11-27); preflight prints a note on any game
+  build other than 1.0.31.
   After a game update, check them, and run Find again for "(possible)" merchant spots saved before it. The note goes
   by the game's code (`assembly_valheim.dll`), not its data: an update that changed only the game's data would print
   none. To decide: key it to the asset bundles the lists come from as well.
@@ -260,10 +278,11 @@ Wayfinder:
 - **Wayfinder refuses only a bare map click on unexplored land;** following a pin works anywhere.
 - **Find leaves out what players make:** an object placed through the build system, or one the game marks as spawned by
   a cheat - with the console's `spawn` or `location` command while the game's cheat-check bypass is off - is not listed.
-  Since 1.7.1 Find counts only the mark Valheim 1.0.21 writes, as the game's own check does, so an object spawned that
-  way under 1.0.16 or 1.0.17, which carries an older mark, is listed; on Valheim 1.0.16 or 1.0.17 themselves, Find would
-  list what is spawned with the console there. The game marks nothing the `vegetation` command makes, nor the rooms a
-  `location` command's generator builds, so those still count; and a server on a plugin from 1.4.1 to 1.7.0 answers with
+  Since 1.7.1 Find counts only the mark Valheim 1.0.21 and 1.0.31 write, as the game's own check does, so an object
+  spawned that way under 1.0.16 or 1.0.17, which carries an older mark, is listed; on Valheim 1.0.16 or 1.0.17
+  themselves, Find would list what is spawned with the console there. The game marks nothing the `vegetation` command
+  makes, nor the rooms a `location` command's generator builds, so those still count; and a server on a plugin from
+  1.4.1 to 1.7.0 answers with
   the older rule, one older than 1.4.1 without it.
 - **With `Use3DDistance` on, a waypoint without a height of its own (a map click, two typed numbers, a pin placed on
   the map) and a place Find found are measured at the ground once it is loaded near you**, and horizontally over
@@ -273,19 +292,37 @@ Wayfinder:
 - **Not built:** a 3D distance in the arrow's caption; an on-screen notice when a saved route cannot be read (the log
   says so, and the route is kept); a `SkipCheckedChests` switch in the window; a wider search radius around Infested
   Mines (their chests lie within the usual one).
-- **One Fuling camp kind stays in the Wooden Atgeir list** though the game does not place it today: harmless, and it
-  covers an update that does.
+- **One Fuling camp kind stays in the Wooden Atgeir list**, though the game did not place it up to Valheim 1.0.21 (its
+  biome area was empty): harmless, and it covers an update that does. Valheim 1.0.31's data gives it a biome area, so by
+  the game's code it can now be placed in worlds whose locations are generated on 1.0.31 (not seen in a world).
 
 ## Done
 
 Everything up to v1.5.0 is in the README's History. From here on, a finished item moves here with its version.
 
+- **Valheim 1.0.31 (checked 2026-11-27; no change needed, still 1.7.1):** the game update, which also moves the game to
+  Unity 6000.0.85f2 and to network version 42, needs no change to either plugin, as far as its code and data were
+  checked; no game or server has run the plugins on it yet (above). Of the game methods either plugin patches, one
+  changed - the console's command table, which gained a command - and the patch works as before; no game member either
+  plugin reads by name changed, and every reference resolves against the game's and the dedicated server's own
+  assemblies. The messages between a player's plugin and a server's plugin, and the Vegvisir-style request and answer,
+  come out as the same bytes when run through both builds' own code; the game's routed-call code, its admin check and
+  what a server's Find reads from the saved objects are unchanged. The game writes and counts the same cheat mark as
+  1.0.21. One change reaches the window: while a gamepad is the only input in use, the game now keeps the cursor locked
+  (above). Preflight passes on both editions, also against the dedicated server's own assemblies; the release DLLs
+  rebuild byte for byte from the tag against 1.0.31, and the tests pass on .NET and on Mono with the game's own 1.0.31
+  core library; Find's lists were derived again from 1.0.31's data, the game's and the dedicated server's, with no
+  change (the Wooden Atgeir's weight in its chests' loot tables, and the Wooden Greatsword's in the Infested Mines'
+  treasure-room chests, went from 0.2 to 0.1 - the Greatsword stays at 0.1 in the chests of ruined Dvergr towers and the
+  Mistlands rock spires - which does not change which places Find lists; and the one Fuling camp kind in the Wooden
+  Atgeir list that the game did not place, above, can now be placed); preflight's catalogue note now names 1.0.31.
 - **1.7.1:** Find follows the game's cheat mark. Valheim 1.0.16 and 1.0.17 marked an object spawned with the console's
   `spawn` or `location` command one way, and 1.0.21 marks it another way and counts only its own mark when it checks for
   cheats; of the objects the game marks, Find now leaves out only those with its current mark, so a Rock or a wild Bee
   Nest spawned that way under 1.0.16 or 1.0.17 is listed again, as the game no longer treats it as made by a cheat, and
-  one spawned under 1.0.21 stays out. No other version of the game was looked at, 1.0.20 included, and whether such
-  objects exist in a given world is not known. Preflight's check 13d now also checks the game's own rule, in the game's
+  one spawned under 1.0.21 stays out. Valheim 1.0.31, looked at later, writes and counts the same mark as 1.0.21
+  (above); no other version of the game was looked at, 1.0.20 included, and whether such objects exist in a given world
+  is not known. Preflight's check 13d now also checks the game's own rule, in the game's
   code and, when one is installed, the dedicated server's. The package READMEs inside the 1.7.1 zips carry the Servers
   section as it is now (those inside the 1.7.0 zips kept it as released, written before those zips were load-tested on a
   dedicated server).

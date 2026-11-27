@@ -83,7 +83,7 @@ src/                     the shared source for both plugins
   FindServer.cs          the server side: answers players' Find, applies WhoMayFind, one search at a time
   FindLink.cs            the player side of the server messages: hello, the server's answer, Find requests
   FindProtocol.cs        those messages as bytes, and the WhoMayFind rule - Unity-free, tested
-  SearchCatalog.cs       what can be searched for, and which location types hold it (1.0.16's data, same on 1.0.17, 1.0.21)
+  SearchCatalog.cs       what can be searched for, and which location types hold it (1.0.16's data, same on 1.0.17, 1.0.21, 1.0.31)
   SearchRules.cs         unique places (candidates vs the real one), range, chests, names - Unity-free
   RoutePlanner.cs        the route: nearest first, then 2-opt - Unity-free
   MapClickRules.cs       a map click's decision (the pin nearest the pointer), which pins the map shows, its
@@ -183,9 +183,9 @@ powershell -ExecutionPolicy Bypass -File preflight.ps1 -ValheimDir "D:\Games\Val
   BepInEx offers, so every configurable key must be read through `Hotkeys`, whose reads are caught (and not
   rethrown), a hard-coded key must be one the game can read (the 30 are worked out from the game itself),
   and `Plugin.Update` must call `WaypointManager.Tick` in a try block of its own that reads no key; and the
-  keys the game cannot read must still be the 30 listed for Valheim 1.0.16, 1.0.17 and 1.0.21 (after a game update
-  that changes them, this fails until the list in `preflight.ps1` is updated; update the lists in `Hotkeys.cs` and both
-  package READMEs with it - the check does not read them)
+  keys the game cannot read must still be the 30 listed for Valheim 1.0.16, 1.0.17, 1.0.21 and 1.0.31 (after a game
+  update that changes them, this fails until the list in `preflight.ps1` is updated; update the lists in `Hotkeys.cs`
+  and both package READMEs with it - the check does not read them)
 - **Wayfinder contains any piece of coordinate entry or display** (the parser and formatter types, the
   console add path, the window's text box, the bulk-add, the raw-order and `ShowCoordinates` config keys, any `{0:0}, {1:0}`
   coordinate format string, any method that turns a world x/z into text) — and, conversely, if TomTom is
@@ -208,8 +208,9 @@ powershell -ExecutionPolicy Bypass -File preflight.ps1 -ValheimDir "D:\Games\Val
   its name, anywhere in the plugin, fails); `WorldMade` must test the mark against `SearchRules.GameCheatMark` (2) with
   `!=`, and the game's own rule must still count that mark and no other: `CheatUtils.IsCheated(ZDO)` in the game's
   `assembly_valheim.dll` and, when one is installed, the dedicated server's (after an update that changes it, this fails
-  until `GameCheatMark` and the mark in `preflight.ps1` follow it; which game code writes the mark, and a key to the
-  mark built at run time or written as its number, are not checked)
+  until `GameCheatMark` and the mark in `preflight.ps1` follow it; which game code writes the mark, which overload of
+  `CheatUtils.IsCheated` the game's own checks call, a key to the mark built at run time or written as its number, and a
+  read of the mark through the game's `CheatUtils` by reflection, are not checked)
 - a waypoint could be made by a code path nobody checked: `WaypointManager.Add`, `AddFromPin`, `AddMany` and
   `AddRange` may be called only from the known places (the map click, the window's and the console's own-position
   and typed entries, Find), and a `Waypoint` may be constructed only in `WaypointManager`'s own `Add`, `AddMany`,
@@ -316,7 +317,7 @@ powershell -ExecutionPolicy Bypass -File preflight.ps1 -ValheimDir "D:\Games\Val
 - a referenced assembly can't be resolved from the game folder (a game folder that is not found at all is named,
   with `-ValheimDir` to point it elsewhere)
 
-On a game build other than Valheim 1.0.21 it also prints a note: Find's catalogue was last checked against 1.0.21,
+On a game build other than Valheim 1.0.31 it also prints a note: Find's catalogue was last checked against 1.0.31,
 and no check can see whether a newer build moved the chests or nests it lists.
 
 Run it after every Valheim update.
@@ -350,8 +351,8 @@ Run it after every Valheim update.
 
 - The arrow and window are **IMGUI**, and the arrow texture is rasterised at runtime (once per game
   launch). An AssetBundle was considered once a Unity Editor was available and turned down. A bundle
-  must be built with a Unity no newer than the game's (6000.0.75f1) and re-checked whenever the game
-  moves to a new engine version; it would add a binary that neither build path can reproduce, and it
+  must be built with a Unity no newer than the game's (6000.0.85f2 since Valheim 1.0.31) and re-checked whenever the
+  game moves to a new engine version; it would add a binary that neither build path can reproduce, and it
   would change nothing per frame.
 - Private game members (`Minimap.ScreenToWorldPoint`, `m_pins`, `PinInteractRadius`, `GetClosestPin`,
   `m_visibleIconTypes`, `m_sharedMapDataFade`, and in Wayfinder `IsExplored`) are reached with `HarmonyLib.AccessTools`
@@ -362,10 +363,13 @@ Run it after every Valheim update.
   and removing a waypoint still work), and its Find places nothing.
 - Input is taken over by making `TextInput.IsVisible` report `true` while the window is open. That one
   flag is what `Player.TakeInput` and `GameCamera.UpdateMouseCapture` consult, so it releases the cursor
-  and blocks movement, the hotbar and Use together — the same approach ConfigurationManager and
-  MeasurementTracker take. The inventory key, camera zoom and gamepad hotbar check `Chat.HasFocus`
-  instead, so that is forced `true` too (a postfix at `Priority.Last`, because Chatter also sets it), and
-  `ZInput.GetMouseScrollWheel` reads 0, so the wheel only scrolls the list. Console key bindings still fire
+  (since Valheim 1.0.31 not while a gamepad is the only input in use: then the game locks the cursor there in every
+  LateUpdate, in the same branch its inventory and map take, and `WaypointWindow.UpdateCursorState` unlocks it again in
+  every Update; the cursor stays hidden in that state; worked out from the game's code, not seen in play) and blocks
+  movement, the hotbar and Use together — the same approach ConfigurationManager and MeasurementTracker take. The
+  inventory key, camera zoom and gamepad hotbar check `Chat.HasFocus` instead, so that is forced `true` too (a postfix
+  at `Priority.Last`, because Chatter also sets it), and `ZInput.GetMouseScrollWheel` reads 0, so the wheel only
+  scrolls the list. Console key bindings still fire
   while the window is open. Clicks on the window are kept from reaching the large map underneath it
   (`OnMapLeftDown`, `OnMapDblClick` and the map image's `UIInputHandler.OnPointerClick`).
 - Valheim's pin hit-tests (`GetClosestPin`, `HavePinInRange`) skip `save: false` pins, so the mod finds its
@@ -410,8 +414,8 @@ Run it after every Valheim update.
   out a place whose zone it has generated with no nest left in it (`SearchRules.DropPlacesKnownEmpty`, from the zones of
   every nest it read, in range or not). These decisions are Unity-free, so the tests check their order and rules;
   preflight checks what the game code hands them. An object is left out when a player placed it through the build system
-  (`s_creator`) or the game marks it as spawned by a cheat (`SearchRules.WorldMade`): in Valheim 1.0.21 the game's own
-  check (`CheatUtils.IsCheated(ZDO)`) counts only the mark it writes there, 2 in `s_cheated`
+  (`s_creator`) or the game marks it as spawned by a cheat (`SearchRules.WorldMade`): in Valheim 1.0.21 and 1.0.31 the
+  game's own check (`CheatUtils.IsCheated(ZDO)`) counts only the mark it writes there, 2 in `s_cheated`
   (`SearchRules.GameCheatMark`), and so does Find since 1.7.1; an object spawned with the console under Valheim 1.0.16
   or 1.0.17 carries an older mark (1), which neither the game nor Find counts. The `location` command marks only a
   place's own objects, not the rooms its generator adds (a nest in an Abandoned Village or Draugr Village room counts),
@@ -468,7 +472,8 @@ Run it after every Valheim update.
   decompiled game code on 2026-09-28; the Bee Nest's places were derived the same way on 2026-09-29, and also
   checked against every object in the game's asset bundles. On 2026-10-10, after the Valheim 1.0.17 update, every
   list was derived again from that build's own asset bundles, the game's and the dedicated server's, and none had
-  changed; on 2026-11-02 the same was done for Valheim 1.0.21, with the same result. So a Valheim update that adds or
+  changed; on 2026-11-02 the same was done for Valheim 1.0.21, and on 2026-11-27 for Valheim 1.0.31, with the same
+  result. So a Valheim update that adds or
   moves such chests or nests leaves the catalogue behind until its lists are derived again from the new build:
   preflight catches game methods that were renamed, removed or changed their
   signature, not changed chest lists.
@@ -503,6 +508,16 @@ Run it after every Valheim update.
   because a game error's message can quote a position.
 
 ## History
+
+**Unreleased** (on `main`, not in the 1.7.1 zips) — docs and preflight for Valheim 1.0.31, which needs no change to
+either plugin, as far as its code and data were checked (no game or server has run the plugins on it yet). The
+README and both package READMEs name 1.0.31 where they say Find's lists were checked again, for the keys the game cannot
+read, and where they name the game versions whose cheat mark Find follows; preflight's catalogue note is keyed to 1.0.31
+and check 11's lines name it; the README says the game's Unity is 6000.0.85f2 and what 1.0.31 changes about the cursor
+while a gamepad is the only input in use; `run-tests.sh` looks for the 6000.0.85 Unity Editor first;
+`docs/open-items.md` records the 1.0.31 check. Also: the package READMEs say a rock or nest spawned with the console
+counts as made by a cheat only while the game's cheat-check bypass is off, and that Valheim 1.0.20 was not looked at;
+the README's Checking section names two more things check 13d does not see.
 
 **1.7.1** — Find follows the game's new cheat mark.
 
